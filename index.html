@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анімації з JavaScript</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .animation-area {
+            height: 300px;
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+        .animated-element {
+            width: 80px;
+            height: 80px;
+            background-color: #e74c3c;
+            border-radius: 50%;
+            position: absolute;
+            top: 110px;
+            left: 50px;
+            transition: all 0.5s ease;
+        }
+        .animated-element.square {
+            border-radius: 0;
+            background-color: #3498db;
+        }
+        .animated-element.triangle {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 80px solid #2ecc71;
+            background-color: transparent;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .status {
+            text-align: center;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #2c3e50;
+        }
+        .explanation {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Анімовані елементи з JavaScript</h1>
+    
+    <div class="container">
+        <div class="controls">
+            <button id="moveRight">Перемістити праворуч</button>
+            <button id="moveLeft">Перемістити ліворуч</button>
+            <button id="moveUp">Перемістити вгору</button>
+            <button id="moveDown">Перемістити вниз</button>
+            <button id="changeColor">Змінити колір</button>
+            <button id="changeShape">Змінити форму</button>
+            <button id="toggleVisibility">Приховати/Показати</button>
+            <button id="startAnimation">Запустити анімацію</button>
+            <button id="stopAnimation">Зупинити анімацію</button>
+            <button id="reset">Скинути</button>
+        </div>
+        
+        <div class="status" id="status">Елемент готовий до анімації</div>
+        
+        <div class="animation-area">
+            <div class="animated-element" id="animatedElement"></div>
+        </div>
+    </div>
+    
+    <div class="container explanation">
+        <h2>Пояснення коду JavaScript</h2>
+        <div id="codeExplanation">
+            <!-- Тут буде пояснення синтаксичних конструкцій -->
+        </div>
+    </div>
+
+    <script>
+        // Отримання посилань на елементи DOM
+        const animatedElement = document.getElementById('animatedElement');
+        const statusElement = document.getElementById('status');
+        const codeExplanation = document.getElementById('codeExplanation');
+        
+        // Оголошення змінних для зберігання стану
+        let isAnimating = false;
+        let animationInterval;
+        let currentColorIndex = 0;
+        let currentShapeIndex = 0;
+        const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6'];
+        const shapes = ['circle', 'square', 'triangle'];
+        
+        // Функція для оновлення статусу
+        function updateStatus(message) {
+            statusElement.textContent = message;
+        }
+        
+        // Функція для переміщення елемента
+        function moveElement(direction) {
+            const currentLeft = parseInt(animatedElement.style.left) || 50;
+            const currentTop = parseInt(animatedElement.style.top) || 110;
+            
+            switch(direction) {
+                case 'right':
+                    animatedElement.style.left = (currentLeft + 30) + 'px';
+                    updateStatus('Елемент переміщено праворуч');
+                    break;
+                case 'left':
+                    animatedElement.style.left = (currentLeft - 30) + 'px';
+                    updateStatus('Елемент переміщено ліворуч');
+                    break;
+                case 'up':
+                    animatedElement.style.top = (currentTop - 30) + 'px';
+                    updateStatus('Елемент переміщено вгору');
+                    break;
+                case 'down':
+                    animatedElement.style.top = (currentTop + 30) + 'px';
+                    updateStatus('Елемент переміщено вниз');
+                    break;
+            }
+        }
+        
+        // Функція для зміни кольору
+        function changeColor() {
+            currentColorIndex = (currentColorIndex + 1) % colors.length;
+            animatedElement.style.backgroundColor = colors[currentColorIndex];
+            updateStatus('Колір змінено на ' + colors[currentColorIndex]);
+        }
+        
+        // Функція для зміни форми
+        function changeShape() {
+            // Видаляємо всі класи форм
+            animatedElement.classList.remove('circle', 'square', 'triangle');
+            
+            currentShapeIndex = (currentShapeIndex + 1) % shapes.length;
+            const newShape = shapes[currentShapeIndex];
+            
+            // Додаємо новий клас форми
+            animatedElement.classList.add(newShape);
+            
+            // Для трикутника змінюємо колір межі
+            if (newShape === 'triangle') {
+                animatedElement.style.borderBottomColor = colors[currentColorIndex];
+                animatedElement.style.backgroundColor = 'transparent';
+            } else {
+                animatedElement.style.backgroundColor = colors[currentColorIndex];
+                animatedElement.style.borderBottomColor = 'transparent';
+            }
+            
+            updateStatus('Форма змінена на ' + newShape);
+        }
+        
+        // Функція для перемикання видимості
+        function toggleVisibility() {
+            if (animatedElement.style.display === 'none') {
+                animatedElement.style.display = 'block';
+                updateStatus('Елемент показано');
+            } else {
+                animatedElement.style.display = 'none';
+                updateStatus('Елемент приховано');
+            }
+        }
+        
+        // Функція для запуску автоматичної анімації
+        function startAnimation() {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            updateStatus('Автоматична анімація запущена');
+            
+            let direction = 1; // 1 для руху праворуч, -1 для ліворуч
+            let position = 50;
+            
+            animationInterval = setInterval(() => {
+                position += direction * 5;
+                animatedElement.style.left = position + 'px';
+                
+                // Змінюємо напрямок при досягненні меж
+                if (position >= 650 || position <= 50) {
+                    direction *= -1;
+                    changeColor();
+                }
+            }, 50);
+        }
+        
+        // Функція для зупинки анімації
+        function stopAnimation() {
+            if (!isAnimating) return;
+            
+            clearInterval(animationInterval);
+            isAnimating = false;
+            updateStatus('Анімація зупинена');
+        }
+        
+        // Функція для скидання стану
+        function resetElement() {
+            stopAnimation();
+            animatedElement.style.left = '50px';
+            animatedElement.style.top = '110px';
+            animatedElement.style.backgroundColor = '#e74c3c';
+            animatedElement.style.display = 'block';
+            
+            // Скидаємо форму до кола
+            animatedElement.classList.remove('square', 'triangle');
+            animatedElement.classList.add('circle');
+            
+            currentColorIndex = 0;
+            currentShapeIndex = 0;
+            updateStatus('Елемент скинуто до початкового стану');
+        }
+        
+        // Додавання обробників подій до кнопок
+        document.getElementById('moveRight').addEventListener('click', () => moveElement('right'));
+        document.getElementById('moveLeft').addEventListener('click', () => moveElement('left'));
+        document.getElementById('moveUp').addEventListener('click', () => moveElement('up'));
+        document.getElementById('moveDown').addEventListener('click', () => moveElement('down'));
+        document.getElementById('changeColor').addEventListener('click', changeColor);
+        document.getElementById('changeShape').addEventListener('click', changeShape);
+        document.getElementById('toggleVisibility').addEventListener('click', toggleVisibility);
+        document.getElementById('startAnimation').addEventListener('click', startAnimation);
+        document.getElementById('stopAnimation').addEventListener('click', stopAnimation);
+        document.getElementById('reset').addEventListener('click', resetElement);
+        
+        // Функція для пояснення синтаксичних конструкцій
+        function explainCode() {
+            const explanations = [
+                {
+                    title: "Оголошення змінних",
+                    code: "const animatedElement = document.getElementById('animatedElement');",
+                    explanation: "Використання const для оголошення змінної, яка не буде переприсвоюватися. Метод getElementById() повертає посилання на елемент DOM за його ідентифікатором."
+                },
+                {
+                    title: "Оголошення змінних з let",
+                    code: "let isAnimating = false;",
+                    explanation: "Ключове слово let використовується для оголошення змінних, які можуть змінювати своє значення. В даному випадку змінна isAnimating відстежує стан анімації."
+                },
+                {
+                    title: "Масиви",
+                    code: "const colors = ['#e74c3c', '#3498db', '#2ecc71'];",
+                    explanation: "Створення масиву - впорядкованої колекції значень. Кольори зберігаються у вигляді рядків у форматі HEX."
+                },
+                {
+                    title: "Функції",
+                    code: "function updateStatus(message) { statusElement.textContent = message; }",
+                    explanation: "Оголошення функції за допомогою ключового слова function. Функція приймає параметр message і встановлює його як текстовий вміст елемента statusElement."
+                },
+                {
+                    title: "Умовні оператори (switch)",
+                    code: "switch(direction) { case 'right': ... break; }",
+                    explanation: "Оператор switch використовується для виконання різних дій в залежності від значення змінної direction. Кожен case представляє окремий варіант значення."
+                },
+                {
+                    title: "Обробники подій",
+                    code: "element.addEventListener('click', handlerFunction);",
+                    explanation: "Метод addEventListener додає обробник події до елемента. У цьому випадку, при кліку на елемент буде викликана функція handlerFunction."
+                },
+                {
+                    title: "setInterval",
+                    code: "setInterval(() => { ... }, 50);",
+                    explanation: "Функція setInterval виконує передану функцію кожні 50 мілісекунд. Використовується для створення автоматичної анімації."
+                },
+                {
+                    title: "Стрілочні функції",
+                    code: "() => { position += direction * 5; }",
+                    explanation: "Стрілочна функція - це компактний синтаксис для написання функцій. В даному випадку використана як анонімна функція для setInterval."
+                },
+                {
+                    title: "Оператор модуля",
+                    code: "currentColorIndex = (currentColorIndex + 1) % colors.length;",
+                    explanation: "Оператор % (модуля) повертає залишок від ділення. Використовується для циклічного перебору елементів масиву: коли індекс досягає кінця масиву, він скидається до 0."
+                },
+                {
+                    title: "Робота з класами CSS",
+                    code: "element.classList.add('className'); element.classList.remove('className');",
+                    explanation: "Властивість classList дозволяє додавати, видаляти та перемикати CSS-класи елемента, що дозволяє динамічно змінювати його зовнішній вигляд."
+                }
+            ];
+            
+            let explanationHTML = '<h3>Синтаксичні конструкції JavaScript у цьому коді:</h3>';
+            
+            explanations.forEach(item => {
+                explanationHTML += `
+                    <div style="margin-bottom: 15px; padding: 10px; border-left: 3px solid #3498db; background-color: white;">
+                        <h4 style="margin: 0 0 5px 0; color: #2c3e50;">${item.title}</h4>
+                        <code style="background-color: #f8f9fa; padding: 5px; display: block; margin: 5px 0;">${item.code}</code>
+                        <p style="margin: 5px 0;">${item.explanation}</p>
+                    </div>
+                `;
+            });
+            
+            codeExplanation.innerHTML = explanationHTML;
+        }
+        
+        // Викликаємо функцію пояснення коду після завантаження сторінки
+        document.addEventListener('DOMContentLoaded', explainCode);
+    </script>
+</body>
+</html>
